@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine’s My Kaykay</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #1a002a, #000);
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ================= ENVELOPE SCREEN ================= */
+#intro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+    background: radial-gradient(circle at top, #1a002a, #000);
+}
+
+.envelope {
+    width: 220px;
+    height: 140px;
+    background: #ff5fa2;
+    position: relative;
+    cursor: pointer;
+    border-radius: 6px;
+    box-shadow: 0 0 30px rgba(255,95,162,0.6);
+    animation: float 2s ease-in-out infinite;
+}
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 50%, #ff3366 50%);
+    clip-path: polygon(0 0, 100% 0, 50% 60%);
+}
+
+.envelope::after {
+    content: "💌 Tap to Open";
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    bottom: -45px;
+    font-size: 1.1em;
+    color: #ff9ecf;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* ================= MAIN CONTENT ================= */
+#main {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
+}
+
+#main.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* FIREWORKS */
+#fireworks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.container {
+    text-align: center;
+    max-width: 700px;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Responsive text */
+h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: #ff5fa2;
+    text-shadow: 0 0 20px #ff5fa2;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #ff5fa2; }
+    to { text-shadow: 0 0 30px #ff9ecf; }
+}
+
+/* HEART */
+.heart {
+    width: 120px;
+    height: 120px;
+    margin: 30px auto;
+    background: #ff3366;
+    position: relative;
+    transform: rotate(-45deg);
+    animation: beat 1.5s infinite;
+    box-shadow: 0 0 40px #ff3366;
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    background: #ff3366;
+    border-radius: 50%;
+}
+
+.heart::before { top: -60px; left: 0; }
+.heart::after { left: 60px; top: 0; }
+
+@keyframes beat {
+    0%,100% { transform: rotate(-45deg) scale(1); }
+    50% { transform: rotate(-45deg) scale(1.1); }
+}
+
+/* LETTER */
+.letter {
+    background: rgba(255,255,255,0.08);
+    padding: 20px;
+    border-radius: 15px;
+    font-size: clamp(1rem, 4vw, 1.1rem);
+    line-height: 1.7;
+    box-shadow: 0 0 20px rgba(255,95,162,0.4);
+}
+
+.signature {
+    margin-top: 15px;
+    font-style: italic;
+    color: #ff9ecf;
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+    <div class="envelope"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+    <canvas id="fireworks"></canvas>
+
+    <div class="container">
+        <h1>Happy Valentine’s My Kaykay 💖</h1>
+        <div class="heart"></div>
+
+        <div class="letter">
+            My love,<br><br>
+            No matter how many miles are between us, my heart always finds its way back to you.
+            Every night I look at the same sky, knowing you’re somewhere under it too.
+            Distance may test us, but love like ours only grows stronger.<br><br>
+
+            I miss you more than words can say, and I’m counting every moment until I can
+            finally hold you again. Until then, know that my heart is always with you —
+            today, tomorrow, and always.
+            <div class="signature">Always yours, no matter the distance 💕</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const intro = document.getElementById("intro");
+const main = document.getElementById("main");
+
+/* CLICK ENVELOPE */
+intro.addEventListener("click", () => {
+    intro.style.opacity = "0";
+    setTimeout(() => {
+        intro.style.display = "none";
+        main.classList.add("active");
+        startFireworks();
+    }, 1000);
+});
+
+/* FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+}
+resize();
+addEventListener("resize", resize);
+
+class Particle {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random()-0.5)*6;
+        this.vy = (Math.random()-0.5)*6;
+        this.life = 80;
+        this.color = color;
+    }
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life--;
+    }
+    draw() {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2, 0, Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles = [];
+let fireworksStarted = false;
+
+function createFirework() {
+    const x = Math.random()*canvas.width;
+    const y = Math.random()*canvas.height*0.5;
+    const colors = ["#ff5fa2","#ff3366","#ffd700","#ff9ecf"];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    for(let i=0;i<60;i++) {
+        particles.push(new Particle(x,y,color));
+    }
+}
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+}
+
+function startFireworks() {
+    if(fireworksStarted) return;
+    fireworksStarted = true;
+    setInterval(createFirework, 1200);
+    animate();
+}
+</script>
+
+</body>
+</html>
